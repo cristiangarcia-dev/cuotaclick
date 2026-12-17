@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0e16">
+  <title>CuotaClick v1.0</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <main class="app">
+
+    <!-- 1. TABLERO PRINCIPAL -->
+    <section id="view-home" class="view active">
+      <header class="brand">
+        <h1>Cuota<span>Click</span></h1>
+        <p>Génesis SS</p>
+      </header>
+
+      <div class="summary">
+        <div class="stat amber"><small>A cobrar hoy</small><strong id="sum-today">$0</strong><em id="sum-today-n"></em></div>
+        <div class="stat red"><small>Vencidos</small><strong id="sum-overdue">$0</strong><em id="sum-overdue-n"></em></div>
+        <div class="stat cyan"><small>Total en calle</small><strong id="sum-street">$0</strong><em id="sum-street-n"></em></div>
+      </div>
+
+      <input type="search" id="search" class="input" placeholder="Buscar por nombre…" autocomplete="off">
+
+      <nav class="filters" id="filters">
+        <button class="chip active" data-filter="activos">Activos</button>
+        <button class="chip" data-filter="hoyvencidos">Hoy y Vencidos</button>
+        <button class="chip" data-filter="vigentes">Vigentes</button>
+        <button class="chip" data-filter="pagados">Pagados</button>
+      </nav>
+
+      <div id="list" class="list"></div>
+
+      <div class="actions">
+        <button class="btn primary" data-action="new">+ Nuevo Préstamo</button>
+        <div class="row">
+          <button class="btn ghost" data-action="backup">Guardar respaldo</button>
+          <button class="btn ghost" data-action="settings">Ajustes / Copia</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. NUEVO / EDITAR PRÉSTAMO -->
+    <section id="view-form" class="view">
+      <button class="back" data-action="back">‹ Volver</button>
+      <h2 id="form-title">Nuevo Préstamo</h2>
+
+      <form id="loan-form" class="glass form" autocomplete="off">
+        <label>Nombre
+          <input class="input" name="name" required maxlength="60" placeholder="Nombre del cliente">
+        </label>
+        <label>Teléfono
+          <input class="input" name="phone" type="tel" inputmode="tel" maxlength="30" placeholder="Opcional">
+        </label>
+        <label>Monto prestado ($)
+          <input class="input" name="amount" type="number" inputmode="decimal" min="1" step="any" required placeholder="0">
+        </label>
+
+        <div class="label">Plazo</div>
+        <div class="seg" id="term">
+          <button type="button" class="active" data-action="term" data-days="15">15 días</button>
+          <button type="button" data-action="term" data-days="30">30 días</button>
+        </div>
+
+        <label>Porcentaje de interés (%)
+          <input class="input" name="pct" type="number" inputmode="decimal" min="0" step="any" required>
+        </label>
+
+        <dl class="preview">
+          <div><dt>Ganancia</dt><dd id="pv-profit" class="cyan-t">$0</dd></div>
+          <div><dt>Total a devolver</dt><dd id="pv-total">$0</dd></div>
+          <div><dt>Fecha de inicio</dt><dd id="pv-start">—</dd></div>
+          <div><dt>Fecha de vencimiento</dt><dd id="pv-due" class="amber-t">—</dd></div>
+        </dl>
+
+        <button type="submit" class="btn primary">Guardar Préstamo</button>
+      </form>
+    </section>
+
+    <!-- 3. DETALLE DEL PRÉSTAMO -->
+    <section id="view-detail" class="view">
+      <button class="back" data-action="back">‹ Volver</button>
+      <div id="detail"></div>
+    </section>
+
+    <!-- 4. AJUSTES Y RESPALDO -->
+    <section id="view-settings" class="view">
+      <button class="back" data-action="back">‹ Volver</button>
+      <h2>Ajustes y Respaldo</h2>
+
+      <div class="glass form">
+        <div class="label">Porcentajes base</div>
+        <label>15 días (%)
+          <input class="input" id="set-pct15" type="number" inputmode="decimal" min="0" step="any">
+        </label>
+        <label>30 días (%)
+          <input class="input" id="set-pct30" type="number" inputmode="decimal" min="0" step="any">
+        </label>
+        <button class="btn primary" data-action="save-settings">Guardar porcentajes</button>
+      </div>
+
+      <div class="glass form">
+        <div class="label">Copia de seguridad</div>
+        <p class="muted" id="last-backup"></p>
+        <button class="btn ghost" data-action="backup">Guardar respaldo / Exportar copia (.json)</button>
+        <button class="btn ghost" data-action="import">Importar copia</button>
+        <input type="file" id="import-file" accept=".json,application/json" hidden>
+      </div>
+
+      <p class="brand-foot">CuotaClick v1.0 • Powered by Génesis SS</p>
+    </section>
+
+    <footer class="brand-foot home-only">Powered by Génesis SS</footer>
+  </main>
+
+  <!-- Modal oscuro glassmorphism de confirmación -->
+  <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="glass modal-box">
+      <div class="modal-tag">CuotaClick</div>
+      <h3 id="modal-title" class="modal-title">Confirmar acción</h3>
+      <p id="modal-msg" class="modal-msg"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" id="modal-cancel">Cancelar</button>
+        <button type="button" class="btn primary" id="modal-ok">Aceptar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/loans.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
